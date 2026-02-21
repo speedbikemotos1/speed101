@@ -5,6 +5,9 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Dashboard from "@/pages/Dashboard";
+import OilPage from "@/pages/OilPage";
+import HelmetsPage from "@/pages/HelmetsPage";
+import DifferPage from "@/pages/DifferPage";
 import LoginPage from "@/pages/LoginPage";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { Loader2 } from "lucide-react";
@@ -33,6 +36,15 @@ function Router() {
       <Route path="/auth" component={LoginPage} />
       <Route path="/">
         {() => <ProtectedRoute component={Dashboard} />}
+      </Route>
+      <Route path="/oil">
+        {() => <ProtectedRoute component={OilPage} />}
+      </Route>
+      <Route path="/helmets">
+        {() => <ProtectedRoute component={HelmetsPage} />}
+      </Route>
+      <Route path="/differ">
+        {() => <ProtectedRoute component={DifferPage} />}
       </Route>
       <Route component={NotFound} />
     </Switch>
