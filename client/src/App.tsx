@@ -8,6 +8,8 @@ import Dashboard from "@/pages/Dashboard";
 import OilPage from "@/pages/OilPage";
 import HelmetsPage from "@/pages/HelmetsPage";
 import DifferPage from "@/pages/DifferPage";
+import CommandePage from "@/pages/CommandePage";
+import ReservationPage from "@/pages/ReservationPage";
 import LoginPage from "@/pages/LoginPage";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { Loader2 } from "lucide-react";
@@ -45,6 +47,12 @@ function Router() {
       </Route>
       <Route path="/differ">
         {() => <ProtectedRoute component={DifferPage} />}
+      </Route>
+      <Route path="/commande">
+        {() => <ProtectedRoute component={CommandePage} />}
+      </Route>
+      <Route path="/reservation">
+        {() => <ProtectedRoute component={ReservationPage} />}
       </Route>
       <Route component={NotFound} />
     </Switch>

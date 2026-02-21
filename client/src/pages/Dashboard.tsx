@@ -2,13 +2,16 @@ import { SalesTable } from "@/components/SalesTable";
 import { CreateSaleDialog } from "@/components/CreateSaleDialog";
 import { NotificationsPanel } from "@/components/NotificationsPanel";
 import { ImportCSVDialog } from "@/components/ImportCSVDialog";
-import logoImg from "@assets/sbmlogo_1767942809984.jpg";
+import logoImg from "@assets/LOGOBranding_1771678491700.png";
 import { useSales } from "@/hooks/use-sales";
-import { Bike, HardHat, Droplets, Shield, Split, LayoutDashboard } from "lucide-react";
+import { Bike, HardHat, Droplets, Shield, Split, LayoutDashboard, ShoppingCart, CalendarDays, Bell, LogOut } from "lucide-react";
 import { Link, useLocation } from "wouter";
+import { useAuth } from "@/hooks/use-auth";
+import { Button } from "@/components/ui/button";
 
 export default function Dashboard({ children, contentOnly = false }: { children?: React.ReactNode, contentOnly?: boolean }) {
   const [location] = useLocation();
+  const { logoutMutation } = useAuth();
   const { data: sales = [] } = useSales();
 
   const { motoCount, helmetCount } = sales.reduce(
@@ -26,59 +29,47 @@ export default function Dashboard({ children, contentOnly = false }: { children?
 
   return (
     <div className="h-screen bg-background flex flex-col overflow-hidden">
-      {/* Header */}
-      <header className="border-b bg-card/50 backdrop-blur shrink-0 z-40">
-        <div className="container mx-auto px-2 sm:px-4 h-16 sm:h-20 flex items-center justify-between">
-          <div className="flex items-center gap-2 sm:gap-3">
-             <div className="hidden lg:flex items-center gap-1 mr-4 border-r pr-4">
-               <Link href="/">
-                 <a className={`flex items-center gap-2 px-3 py-2 rounded-md transition-colors ${location === '/' ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`}>
-                   <LayoutDashboard className="w-4 h-4" />
-                   <span className="text-sm font-medium">Dashboard</span>
-                 </a>
-               </Link>
-               <Link href="/oil">
-                 <a className={`flex items-center gap-2 px-3 py-2 rounded-md transition-colors ${location === '/oil' ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`}>
-                   <Droplets className="w-4 h-4" />
-                   <span className="text-sm font-medium">Huile</span>
-                 </a>
-               </Link>
-               <Link href="/helmets">
-                 <a className={`flex items-center gap-2 px-3 py-2 rounded-md transition-colors ${location === '/helmets' ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`}>
-                   <Shield className="w-4 h-4" />
-                   <span className="text-sm font-medium">Casques</span>
-                 </a>
-               </Link>
-               <Link href="/differ">
-                 <a className={`flex items-center gap-2 px-3 py-2 rounded-md transition-colors ${location === '/differ' ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`}>
-                   <Split className="w-4 h-4" />
-                   <span className="text-sm font-medium">Différé</span>
-                 </a>
-               </Link>
+      {/* Enhanced Header */}
+      <header className="border-b bg-card/80 backdrop-blur-md sticky top-0 z-50 shadow-sm">
+        <div className="container mx-auto px-4 h-20 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-6">
+             <div className="p-1 bg-white rounded-xl overflow-hidden border shadow-inner transition-transform hover:scale-105">
+                <img src={logoImg} alt="Speed Bike Motos" className="w-12 h-12 object-contain" />
              </div>
-             <div className="hidden sm:flex items-center gap-1 mr-2">
-               <div className="flex items-center gap-1 rounded-full bg-blue-50 text-blue-700 px-2 py-1 text-[10px] sm:text-xs font-semibold border border-blue-200 shadow-sm">
-                 <Bike className="w-3 h-3 sm:w-4 sm:h-4" />
-                 <span>Motos: {motoCount}</span>
-               </div>
-               <div className="flex items-center gap-1 rounded-full bg-slate-50 text-slate-700 px-2 py-1 text-[10px] sm:text-xs font-semibold border border-slate-200 shadow-sm">
-                 <HardHat className="w-3 h-3 sm:w-4 sm:h-4" />
-                 <span>Casques: {helmetCount}</span>
-               </div>
-             </div>
-             <div className="p-0.5 sm:p-1 bg-white rounded-full overflow-hidden border shadow-sm">
-                <img src={logoImg} alt="Speed Bike Motos" className="w-10 h-10 sm:w-14 sm:h-14 object-contain" />
-             </div>
-             <div>
-               <h1 className="text-base sm:text-xl font-bold font-display leading-tight uppercase italic">Speed Bike Motos</h1>
-               <p className="text-[10px] sm:text-xs text-muted-foreground">Gestion des ventes & paiements</p>
+             <div className="hidden md:block">
+               <h1 className="text-xl font-black tracking-tighter uppercase italic text-primary">Speed Bike Motos</h1>
+               <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-widest">Gestion Premium</p>
              </div>
           </div>
+
+          <nav className="hidden lg:flex items-center bg-muted/50 p-1 rounded-lg border">
+            <NavLink href="/" icon={<LayoutDashboard className="w-4 h-4" />} label="Dashboard" active={location === '/'} />
+            <NavLink href="/oil" icon={<Droplets className="w-4 h-4" />} label="Huile" active={location === '/oil'} />
+            <NavLink href="/helmets" icon={<Shield className="w-4 h-4" />} label="Casques" active={location === '/helmets'} />
+            <NavLink href="/differ" icon={<Split className="w-4 h-4" />} label="Différé" active={location === '/differ'} />
+            <NavLink href="/commande" icon={<ShoppingCart className="w-4 h-4" />} label="Commandes" active={location === '/commande'} />
+            <NavLink href="/reservation" icon={<CalendarDays className="w-4 h-4" />} label="Réservations" active={location === '/reservation'} />
+          </nav>
           
-          <div className="flex items-center gap-2">
-            <NotificationsPanel />
-            <ImportCSVDialog />
-            <CreateSaleDialog />
+          <div className="flex items-center gap-3">
+             <div className="hidden xl:flex items-center gap-2 mr-2">
+               <StatBadge icon={<Bike className="w-3.5 h-3.5" />} label="Motos" count={motoCount} color="blue" />
+               <StatBadge icon={<HardHat className="w-3.5 h-3.5" />} label="Casques" count={helmetCount} color="slate" />
+             </div>
+             
+             <div className="flex items-center gap-1 bg-muted/30 p-1 rounded-full border">
+               <NotificationsPanel />
+               <ImportCSVDialog />
+               <CreateSaleDialog />
+               <Button 
+                 variant="ghost" 
+                 size="icon" 
+                 className="rounded-full h-8 w-8 text-muted-foreground hover:text-destructive transition-colors"
+                 onClick={() => logoutMutation.mutate()}
+               >
+                 <LogOut className="w-4 h-4" />
+               </Button>
+             </div>
           </div>
         </div>
       </header>
@@ -89,9 +80,38 @@ export default function Dashboard({ children, contentOnly = false }: { children?
       </main>
       
       {/* Simple Footer */}
-      <footer className="border-t py-4 text-center text-xs text-muted-foreground bg-muted/20 shrink-0">
-         <p>© 2026 Système de Gestion Speed Bike Motos. Tous droits réservés.</p>
+      <footer className="border-t py-4 text-center text-[10px] font-medium uppercase tracking-widest text-muted-foreground bg-muted/10 shrink-0">
+         <p>© 2026 Speed Bike Motos • Premium Management System</p>
       </footer>
+    </div>
+  );
+}
+
+function NavLink({ href, icon, label, active }: { href: string, icon: React.ReactNode, label: string, active: boolean }) {
+  return (
+    <Link href={href}>
+      <a className={`flex items-center gap-2 px-4 py-2 rounded-md transition-all duration-200 ${
+        active 
+          ? 'bg-primary text-primary-foreground shadow-sm scale-105' 
+          : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+      }`}>
+        {icon}
+        <span className="text-sm font-semibold whitespace-nowrap">{label}</span>
+      </a>
+    </Link>
+  );
+}
+
+function StatBadge({ icon, label, count, color }: { icon: React.ReactNode, label: string, count: number, color: 'blue' | 'slate' }) {
+  const colors = {
+    blue: "bg-blue-50 text-blue-700 border-blue-100",
+    slate: "bg-slate-50 text-slate-700 border-slate-100"
+  };
+  
+  return (
+    <div className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold border shadow-sm ${colors[color]}`}>
+      {icon}
+      <span>{label}: {count}</span>
     </div>
   );
 }
