@@ -44,14 +44,14 @@ export default function Dashboard({ children, contentOnly = false }: { children?
              </div>
           </div>
 
-          <nav className="hidden lg:flex items-center bg-muted/50 p-1 rounded-xl border overflow-x-auto max-w-[60vw] no-scrollbar">
-            <NavLink href="/" icon={<LayoutDashboard className="w-4 h-4" />} label="Dashboard" active={location === '/'} />
-            <NavLink href="/oil" icon={<Droplets className="w-4 h-4" />} label="Huile" active={location === '/oil'} />
-            <NavLink href="/helmets" icon={<Shield className="w-4 h-4" />} label="Casques" active={location === '/helmets'} />
-            <NavLink href="/cache-selle" icon={<CircleUser className="w-4 h-4" />} label="Cache Selle" active={location === '/cache-selle'} />
-            <NavLink href="/differ" icon={<Split className="w-4 h-4" />} label="Différé" active={location === '/differ'} />
-            <NavLink href="/commande" icon={<ShoppingCart className="w-4 h-4" />} label="Commandes" active={location === '/commande'} />
-            <NavLink href="/reservation" icon={<CalendarDays className="w-4 h-4" />} label="Réservations" active={location === '/reservation'} />
+          <nav className="hidden lg:flex items-center bg-muted/50 p-1 rounded-xl border gap-0.5">
+            <NavLink href="/" icon={<LayoutDashboard className="w-3.5 h-3.5" />} label="Dash" active={location === '/'} />
+            <NavLink href="/oil" icon={<Droplets className="w-3.5 h-3.5" />} label="Huile" active={location === '/oil'} />
+            <NavLink href="/helmets" icon={<Shield className="w-3.5 h-3.5" />} label="Casques" active={location === '/helmets'} />
+            <NavLink href="/cache-selle" icon={<CircleUser className="w-3.5 h-3.5" />} label="Selle" active={location === '/cache-selle'} />
+            <NavLink href="/differ" icon={<Split className="w-3.5 h-3.5" />} label="Différé" active={location === '/differ'} />
+            <NavLink href="/commande" icon={<ShoppingCart className="w-3.5 h-3.5" />} label="Cmd" active={location === '/commande'} />
+            <NavLink href="/reservation" icon={<CalendarDays className="w-3.5 h-3.5" />} label="Resv" active={location === '/reservation'} />
           </nav>
           
           <div className="flex items-center gap-3">
@@ -93,13 +93,13 @@ export default function Dashboard({ children, contentOnly = false }: { children?
 function NavLink({ href, icon, label, active }: { href: string, icon: React.ReactNode, label: string, active: boolean }) {
   return (
     <Link href={href}>
-      <a className={`flex items-center gap-2 px-4 py-2 rounded-md transition-all duration-200 ${
+      <a className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md transition-all duration-200 ${
         active 
           ? 'bg-primary text-primary-foreground shadow-sm scale-105' 
           : 'text-muted-foreground hover:bg-muted hover:text-foreground'
       }`}>
-        {icon}
-        <span className="text-sm font-semibold whitespace-nowrap">{label}</span>
+        <span className="shrink-0">{icon}</span>
+        <span className="text-xs font-bold whitespace-nowrap">{label}</span>
       </a>
     </Link>
   );
