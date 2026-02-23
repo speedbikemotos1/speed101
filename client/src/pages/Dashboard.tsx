@@ -4,7 +4,7 @@ import { NotificationsPanel } from "@/components/NotificationsPanel";
 import { ImportCSVDialog } from "@/components/ImportCSVDialog";
 import logoImg from "@assets/LOGOBranding_1771678491700.png";
 import { useSales } from "@/hooks/use-sales";
-import { Bike, HardHat, Droplets, Shield, Split, LayoutDashboard, ShoppingCart, CalendarDays, Bell, LogOut } from "lucide-react";
+import { Bike, HardHat, Droplets, Shield, Split, LayoutDashboard, ShoppingCart, CalendarDays, Bell, LogOut, CircleUser } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
@@ -32,20 +32,23 @@ export default function Dashboard({ children, contentOnly = false }: { children?
       {/* Enhanced Header */}
       <header className="border-b bg-card/80 backdrop-blur-md sticky top-0 z-50 shadow-sm">
         <div className="container mx-auto px-4 h-20 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-6">
-             <div className="p-1 bg-white rounded-xl overflow-hidden border shadow-inner transition-transform hover:scale-105">
-                <img src={logoImg} alt="Speed Bike Motos" className="w-12 h-12 object-contain" />
-             </div>
-             <div className="hidden md:block">
-               <h1 className="text-xl font-black tracking-tighter uppercase italic text-primary">Speed Bike Motos</h1>
-               <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-widest">Gestion Premium</p>
+          <div className="flex items-center gap-6 shrink-0">
+             <div className="flex items-center gap-4">
+               <div className="p-1 bg-white rounded-xl overflow-hidden border shadow-sm transition-transform hover:scale-105 shrink-0">
+                  <img src={logoImg} alt="Speed Bike Motos" className="w-10 h-10 md:w-12 md:h-12 object-contain" />
+               </div>
+               <div className="hidden md:block">
+                 <h1 className="text-lg font-black tracking-tighter uppercase italic text-primary leading-none">Speed Bike</h1>
+                 <h1 className="text-lg font-black tracking-tighter uppercase italic text-primary leading-none">Motos</h1>
+               </div>
              </div>
           </div>
 
-          <nav className="hidden lg:flex items-center bg-muted/50 p-1 rounded-lg border">
+          <nav className="hidden lg:flex items-center bg-muted/50 p-1 rounded-xl border overflow-x-auto max-w-[60vw] no-scrollbar">
             <NavLink href="/" icon={<LayoutDashboard className="w-4 h-4" />} label="Dashboard" active={location === '/'} />
             <NavLink href="/oil" icon={<Droplets className="w-4 h-4" />} label="Huile" active={location === '/oil'} />
             <NavLink href="/helmets" icon={<Shield className="w-4 h-4" />} label="Casques" active={location === '/helmets'} />
+            <NavLink href="/cache-selle" icon={<CircleUser className="w-4 h-4" />} label="Cache Selle" active={location === '/cache-selle'} />
             <NavLink href="/differ" icon={<Split className="w-4 h-4" />} label="Différé" active={location === '/differ'} />
             <NavLink href="/commande" icon={<ShoppingCart className="w-4 h-4" />} label="Commandes" active={location === '/commande'} />
             <NavLink href="/reservation" icon={<CalendarDays className="w-4 h-4" />} label="Réservations" active={location === '/reservation'} />
