@@ -21,6 +21,8 @@ interface Order {
   remarque: string;
 }
 
+import { INITIAL_DATA } from "@/lib/initialData";
+
 export default function CommandePage() {
   const [data, setData] = useState<Order[]>([]);
   const [isOpen, setIsOpen] = useState(false);
@@ -38,7 +40,12 @@ export default function CommandePage() {
 
   useEffect(() => {
     const saved = localStorage.getItem("ordersData");
-    if (saved) setData(JSON.parse(saved));
+    if (saved) {
+      setData(JSON.parse(saved));
+    } else {
+      setData(INITIAL_DATA.orders);
+      localStorage.setItem("ordersData", JSON.stringify(INITIAL_DATA.orders));
+    }
   }, []);
 
   const saveData = (newData: Order[]) => {

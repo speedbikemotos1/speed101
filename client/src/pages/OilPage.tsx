@@ -22,6 +22,8 @@ interface OilSale {
   client: string;
 }
 
+import { INITIAL_DATA } from "@/lib/initialData";
+
 export default function OilPage() {
   const [data, setData] = useState<OilSale[]>([]);
   const [isOpen, setIsOpen] = useState(false);
@@ -39,7 +41,12 @@ export default function OilPage() {
 
   useEffect(() => {
     const saved = localStorage.getItem("oilsData");
-    if (saved) setData(JSON.parse(saved));
+    if (saved) {
+      setData(JSON.parse(saved));
+    } else {
+      setData(INITIAL_DATA.oils);
+      localStorage.setItem("oilsData", JSON.stringify(INITIAL_DATA.oils));
+    }
   }, []);
 
   const saveData = (newData: OilSale[]) => {

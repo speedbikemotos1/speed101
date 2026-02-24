@@ -21,6 +21,8 @@ interface Reservation {
   remarque: string;
 }
 
+import { INITIAL_DATA } from "@/lib/initialData";
+
 export default function ReservationPage() {
   const [data, setData] = useState<Reservation[]>([]);
   const [isOpen, setIsOpen] = useState(false);
@@ -38,7 +40,12 @@ export default function ReservationPage() {
 
   useEffect(() => {
     const saved = localStorage.getItem("reservationsData");
-    if (saved) setData(JSON.parse(saved));
+    if (saved) {
+      setData(JSON.parse(saved));
+    } else {
+      setData(INITIAL_DATA.reservations);
+      localStorage.setItem("reservationsData", JSON.stringify(INITIAL_DATA.reservations));
+    }
   }, []);
 
   const saveData = (newData: Reservation[]) => {

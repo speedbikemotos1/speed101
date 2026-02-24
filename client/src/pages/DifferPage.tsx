@@ -20,6 +20,8 @@ interface DeferredSale {
   montant: number;
 }
 
+import { INITIAL_DATA } from "@/lib/initialData";
+
 export default function DifferPage() {
   const [data, setData] = useState<DeferredSale[]>([]);
   const [isOpen, setIsOpen] = useState(false);
@@ -37,7 +39,12 @@ export default function DifferPage() {
 
   useEffect(() => {
     const saved = localStorage.getItem("deferredData");
-    if (saved) setData(JSON.parse(saved));
+    if (saved) {
+      setData(JSON.parse(saved));
+    } else {
+      setData(INITIAL_DATA.deferred);
+      localStorage.setItem("deferredData", JSON.stringify(INITIAL_DATA.deferred));
+    }
   }, []);
 
   const saveData = (newData: DeferredSale[]) => {

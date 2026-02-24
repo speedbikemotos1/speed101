@@ -21,6 +21,8 @@ interface HelmetSale {
   montant: number;
 }
 
+import { INITIAL_DATA } from "@/lib/initialData";
+
 export default function HelmetsPage() {
   const [data, setData] = useState<HelmetSale[]>([]);
   const [isOpen, setIsOpen] = useState(false);
@@ -38,7 +40,12 @@ export default function HelmetsPage() {
 
   useEffect(() => {
     const saved = localStorage.getItem("helmetsData");
-    if (saved) setData(JSON.parse(saved));
+    if (saved) {
+      setData(JSON.parse(saved));
+    } else {
+      setData(INITIAL_DATA.helmets);
+      localStorage.setItem("helmetsData", JSON.stringify(INITIAL_DATA.helmets));
+    }
   }, []);
 
   const saveData = (newData: HelmetSale[]) => {

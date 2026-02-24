@@ -21,6 +21,8 @@ interface SaddleSale {
   client: string;
 }
 
+import { INITIAL_DATA } from "@/lib/initialData";
+
 export default function CacheSellePage() {
   const [data, setData] = useState<SaddleSale[]>([]);
   const [isOpen, setIsOpen] = useState(false);
@@ -38,7 +40,12 @@ export default function CacheSellePage() {
 
   useEffect(() => {
     const saved = localStorage.getItem("saddlesData");
-    if (saved) setData(JSON.parse(saved));
+    if (saved) {
+      setData(JSON.parse(saved));
+    } else {
+      setData(INITIAL_DATA.saddles);
+      localStorage.setItem("saddlesData", JSON.stringify(INITIAL_DATA.saddles));
+    }
   }, []);
 
   const saveData = (newData: SaddleSale[]) => {
