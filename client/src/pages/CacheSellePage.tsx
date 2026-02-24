@@ -1,35 +1,143 @@
+import { useState, useEffect } from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
+import { Plus, Edit2, Trash2, ShoppingBag, DollarSign, Box } from "lucide-react";
 import Dashboard from "./Dashboard";
+import { useToast } from "@/hooks/use-toast";
+import { format } from "date-fns";
+import { fr } from "date-fns/locale";
+
+interface SaddleSale {
+  id: string;
+  date: string;
+  taille_xl: number;
+  taille_xxl: number;
+  prix: number;
+  encaissement: string;
+  client: string;
+}
 
 export default function CacheSellePage() {
-  const columns = ["DATE", "XL", "XXL", "PRIX", "Encaissement", "Client"];
+  const [data, setData] = useState<SaddleSale[]>([]);
+  const [isOpen, setIsOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const { toast } = useToast();
+
+  const [formData, setFormData] = useState<Omit<SaddleSale, "id">>({
+    date: format(new Date(), "yyyy-MM-dd"),
+    taille_xl: 0,
+    taille_xxl: 0,
+    prix: 0,
+    encaissement: "",
+    client: "",
+  });
+
+  useEffect(() => {
+    const saved = localStorage.getItem("saddlesData");
+    if (saved) setData(JSON.parse(saved));
+  }, []);
+
+  const saveData = (newData: SaddleSale[]) => {
+    setData(newData);
+    localStorage.setItem("saddlesData", JSON.stringify(newData));
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (editingId) {
+      saveData(data.map(item => item.id === editingId ? { ...formData, id: editingId } : item));
+      toast({ title: "Succès", description: "Vente modifiée" });
+    } else {
+      const newEntry = { ...formData, id: crypto.randomUUID() };
+      saveData([newEntry, ...data]);
+      toast({ title: "Succès", description: "Vente ajoutée" });
+    }
+    setIsOpen(false);
+    setEditingId(null);
+    setFormData({ date: format(new Date(), "yyyy-MM-dd"), taille_xl: 0, taille_xxl: 0, prix: 0, encaissement: "", client: "" });
+  };
+
+  const handleEdit = (item: SaddleSale) => {
+    setEditingId(item.id);
+    setFormData({ ...item });
+    setIsOpen(true);
+  };
+
+  const handleDelete = (id: string) => {
+    if (confirm("Supprimer cette vente ?")) {
+      saveData(data.filter(item => item.id !== id));
+      toast({ title: "Supprimé", description: "Vente supprimée" });
+    }
+  };
+
+  const stats = {
+    totalSales: data.length,
+    totalSaddles: data.reduce((acc, curr) => acc + Number(curr.taille_xl) + Number(curr.taille_xxl), 0),
+    totalRevenue: data.reduce((acc, curr) => acc + Number(curr.prix), 0),
+  };
 
   return (
     <Dashboard contentOnly={true}>
-      <div className="flex flex-col gap-4 p-4">
+      <div className="flex flex-col gap-6 p-6">
         <header className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">Cache Selle</h1>
-            <p className="text-sm text-muted-foreground">Suivi des stocks et ventes de cache selle XL/XXL.</p>
+            <h1 className="text-3xl font-bold tracking-tight">Cache Selle</h1>
+            <p className="text-muted-foreground">Gestion des ventes de cache selle.</p>
           </div>
+          <Dialog open={isOpen} onOpenChange={o => { setIsOpen(o); if(!o) setEditingId(null); }}>
+            <DialogTrigger asChild>
+              <Button className="gap-2"><Plus className="w-4 h-4" /> Ajouter une vente</Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader><DialogTitle>{editingId ? "Modifier" : "Nouvelle vente"}</DialogTitle></DialogHeader>
+              <form onSubmit={handleSubmit} className="grid gap-4 py-4">
+                <div className="grid gap-2">
+                  <Label>Date</Label>
+                  <Input type="date" value={formData.date} onChange={e => setFormData({...formData, date: e.target.value})} required />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="grid gap-2"><Label>Quantité XL</Label><Input type="number" min="0" value={formData.taille_xl} onChange={e => setFormData({...formData, taille_xl: Number(e.target.value)})} required /></div>
+                  <div className="grid gap-2"><Label>Quantité XXL</Label><Input type="number" min="0" value={formData.taille_xxl} onChange={e => setFormData({...formData, taille_xxl: Number(e.target.value)})} required /></div>
+                </div>
+                <div className="grid gap-2"><Label>Prix (TND)</Label><Input type="number" min="0" step="0.001" value={formData.prix} onChange={e => setFormData({...formData, prix: Number(e.target.value)})} required /></div>
+                <div className="grid gap-2"><Label>Encaissement</Label><Input value={formData.encaissement} onChange={e => setFormData({...formData, encaissement: e.target.value})} required /></div>
+                <div className="grid gap-2"><Label>Client</Label><Input value={formData.client} onChange={e => setFormData({...formData, client: e.target.value})} required /></div>
+                <DialogFooter><Button type="submit">Enregistrer</Button></DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
         </header>
+
+        <div className="grid gap-4 md:grid-cols-3">
+          <Card><CardHeader className="flex flex-row items-center justify-between pb-2"><CardTitle className="text-sm font-medium">Ventes</CardTitle><ShoppingBag className="w-4 h-4 text-muted-foreground" /></CardHeader><CardContent><div className="text-2xl font-bold">{stats.totalSales}</div></CardContent></Card>
+          <Card><CardHeader className="flex flex-row items-center justify-between pb-2"><CardTitle className="text-sm font-medium">Articles</CardTitle><Box className="w-4 h-4 text-muted-foreground" /></CardHeader><CardContent><div className="text-2xl font-bold">{stats.totalSaddles}</div></CardContent></Card>
+          <Card><CardHeader className="flex flex-row items-center justify-between pb-2"><CardTitle className="text-sm font-medium">Revenu</CardTitle><DollarSign className="w-4 h-4 text-muted-foreground" /></CardHeader><CardContent><div className="text-2xl font-bold">{stats.totalRevenue.toFixed(3)} TND</div></CardContent></Card>
+        </div>
+
         <Card>
           <CardContent className="p-0">
             <Table>
               <TableHeader>
                 <TableRow>
-                  {columns.map((col) => (
-                    <TableHead key={col} className="text-xs font-bold uppercase">{col}</TableHead>
-                  ))}
+                  <TableHead>Date</TableHead><TableHead>XL</TableHead><TableHead>XXL</TableHead><TableHead>Prix</TableHead><TableHead>Encaissement</TableHead><TableHead>Client</TableHead><TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                <TableRow>
-                  <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
-                    Aucune donnée disponible
-                  </TableCell>
-                </TableRow>
+                {data.length === 0 ? <TableRow><TableCell colSpan={7} className="text-center h-24">Aucune donnée</TableCell></TableRow> : data.map(item => (
+                  <TableRow key={item.id}>
+                    <TableCell>{format(new Date(item.date), "dd/MM/yyyy")}</TableCell>
+                    <TableCell>{item.taille_xl}</TableCell><TableCell>{item.taille_xxl}</TableCell>
+                    <TableCell>{Number(item.prix).toFixed(3)}</TableCell><TableCell>{item.encaissement}</TableCell><TableCell>{item.client}</TableCell>
+                    <TableCell className="text-right"><div className="flex justify-end gap-2">
+                      <Button variant="ghost" size="icon" onClick={() => handleEdit(item)}><Edit2 className="w-4 h-4" /></Button>
+                      <Button variant="ghost" size="icon" onClick={() => handleDelete(item.id)} className="text-destructive"><Trash2 className="w-4 h-4" /></Button>
+                    </div></TableCell>
+                  </TableRow>
+                ))}
               </TableBody>
             </Table>
           </CardContent>
