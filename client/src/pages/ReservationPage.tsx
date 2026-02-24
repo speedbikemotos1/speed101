@@ -113,17 +113,18 @@ export default function ReservationPage() {
           <Table>
             <TableHeader><TableRow><TableHead>Client</TableHead><TableHead>Désignation</TableHead><TableHead>Avance</TableHead><TableHead>Date</TableHead><TableHead>Numéro</TableHead><TableHead>Remarque</TableHead><TableHead className="text-right">Actions</TableHead></TableRow></TableHeader>
             <TableBody>
-              {data.map(item => (
-                <TableRow key={item.id}>
-                  <TableCell>{item.nom_prenom}</TableCell><TableCell>{item.designation}</TableCell>
-                  <TableCell>{Number(item.avance).toFixed(3)}</TableCell><TableCell>{format(new Date(item.date), "dd/MM/yyyy")}</TableCell>
-                  <TableCell>{item.numero}</TableCell><TableCell className="max-w-xs truncate">{item.remarque}</TableCell>
-                  <TableCell className="text-right"><div className="flex justify-end gap-2">
-                    <Button variant="ghost" size="icon" onClick={() => handleEdit(item)}><Edit2 className="w-4 h-4" /></Button>
-                    <Button variant="ghost" size="icon" onClick={() => handleDelete(item.id)} className="text-destructive"><Trash2 className="w-4 h-4" /></Button>
-                  </div></TableCell>
-                </TableRow>
-              ))}
+                  {data.map(item => (
+                    <TableRow key={item.id}>
+                      <TableCell>{item.nom_prenom}</TableCell><TableCell>{item.designation}</TableCell>
+                      <TableCell>{Number(item.avance).toFixed(3)}</TableCell>
+                      <TableCell>{item.date ? format(new Date(item.date), "dd/MM/yyyy") : "-"}</TableCell>
+                      <TableCell>{item.numero}</TableCell><TableCell className="max-w-xs truncate">{item.remarque}</TableCell>
+                      <TableCell className="text-right"><div className="flex justify-end gap-2">
+                        <Button variant="ghost" size="icon" onClick={() => handleEdit(item)}><Edit2 className="w-4 h-4" /></Button>
+                        <Button variant="ghost" size="icon" onClick={() => handleDelete(item.id)} className="text-destructive"><Trash2 className="w-4 h-4" /></Button>
+                      </div></TableCell>
+                    </TableRow>
+                  ))}
             </TableBody>
           </Table>
         </CardContent></Card>

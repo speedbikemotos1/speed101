@@ -2,7 +2,7 @@ import { SalesTable } from "@/components/SalesTable";
 import { CreateSaleDialog } from "@/components/CreateSaleDialog";
 import { NotificationsPanel } from "@/components/NotificationsPanel";
 import { ImportCSVDialog } from "@/components/ImportCSVDialog";
-import logoImg from "@assets/LOGOBranding_1771678491700.png";
+import logoImg from "@assets/LOGOBranding_1771926796475.png";
 import { useSales } from "@/hooks/use-sales";
 import { Bike, HardHat, Droplets, Shield, Split, LayoutDashboard, ShoppingCart, CalendarDays, Bell, LogOut, CircleUser } from "lucide-react";
 import { Link, useLocation } from "wouter";
@@ -30,11 +30,11 @@ export default function Dashboard({ children, contentOnly = false }: { children?
   return (
     <div className="h-screen bg-background flex flex-col overflow-hidden">
       {/* Enhanced Header */}
-      <header className="border-b bg-card/80 backdrop-blur-md sticky top-0 z-50 shadow-sm">
+      <header className="border-b bg-card/80 backdrop-blur-md sticky top-0 z-50 shadow-sm shrink-0">
         <div className="container mx-auto px-4 h-20 flex items-center justify-between gap-4">
           <div className="flex items-center gap-6 shrink-0">
              <div className="flex items-center gap-4">
-               <div className="p-1 bg-white rounded-xl overflow-hidden border shadow-sm transition-transform hover:scale-105 shrink-0">
+               <div className="p-1 bg-white rounded-xl overflow-hidden border shadow-sm transition-transform hover:scale-105 shrink-0 flex items-center justify-center">
                   <img src={logoImg} alt="Speed Bike Motos" className="w-10 h-10 md:w-12 md:h-12 object-contain" />
                </div>
                <div className="hidden md:block">
@@ -78,7 +78,7 @@ export default function Dashboard({ children, contentOnly = false }: { children?
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 overflow-hidden p-2 sm:p-4">
+      <main className="flex-1 overflow-y-auto p-2 sm:p-4 min-h-0">
         {contentOnly ? children : <SalesTable />}
       </main>
       

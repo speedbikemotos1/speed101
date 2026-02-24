@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Loader2, User } from "lucide-react";
 import { Redirect } from "wouter";
-import logoImg from "@assets/sbmlogo_1767942809984.jpg";
+import logoImg from "@assets/LOGOBranding_1771926826080.png";
 
 export default function LoginPage() {
   const { user, loginMutation } = useAuth();
