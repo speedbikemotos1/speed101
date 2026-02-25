@@ -28,6 +28,7 @@ export default function OilPage() {
   const [data, setData] = useState<OilSale[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [selectedRowIndex, setSelectedRowIndex] = useState<number | null>(null);
   const { toast } = useToast();
 
   const [formData, setFormData] = useState<Omit<OilSale, "id">>({
@@ -82,11 +83,21 @@ export default function OilPage() {
     }
   };
 
-  const stats = {
-    totalSales: data.length,
-    totalRevenue: data.reduce((acc, curr) => acc + Number(curr.prix), 0),
-    totalBottles: data.reduce((acc, curr) => acc + Number(curr.huile_10w40) + Number(curr.huile_20w50), 0),
+  const getStatistics = () => {
+    const slicedData = selectedRowIndex !== null ? data.slice(selectedRowIndex) : data;
+    const today = new Date();
+    const todayString = today.toISOString().split('T')[0];
+
+    return {
+      totalSales: slicedData.length,
+      totalRevenue: slicedData.reduce((acc, curr) => acc + Number(curr.prix), 0),
+      totalBottles: slicedData.reduce((acc, curr) => acc + Number(curr.huile_10w40) + Number(curr.huile_20w50), 0),
+      todayCount: data.filter(item => item.date === todayString).reduce((acc, curr) => acc + Number(curr.huile_10w40) + Number(curr.huile_20w50), 0),
+      isFiltered: selectedRowIndex !== null
+    };
   };
+
+  const stats = getStatistics();
 
   return (
     <Dashboard contentOnly={true}>
@@ -146,32 +157,45 @@ export default function OilPage() {
           </Dialog>
         </header>
 
-        <div className="grid gap-4 md:grid-cols-3">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Total Ventes</CardTitle>
-              <TrendingUp className="w-4 h-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{stats.totalSales}</div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Chiffre d'Affaires</CardTitle>
-              <DollarSign className="w-4 h-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{stats.totalRevenue.toFixed(3)} TND</div>
-            </CardContent>
-          </Card>
+        <div className="grid gap-4 md:grid-cols-4">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium">Total Bouteilles</CardTitle>
               <Package className="w-4 h-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stats.totalBottles}</div>
+              <div className="text-2xl font-bold">{data.reduce((acc, curr) => acc + (Number(curr.huile_10w40) || 0) + (Number(curr.huile_20w50) || 0), 0)}</div>
+              <p className="text-xs text-muted-foreground mt-1">Cumul historique</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Aujourd'hui</CardTitle>
+              <TrendingUp className="w-4 h-4 text-primary" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.todayCount}</div>
+              <p className="text-xs text-muted-foreground mt-1">Ventes du jour</p>
+            </CardContent>
+          </Card>
+          <Card className={stats.isFiltered ? "ring-2 ring-primary" : ""}>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Ventes (Sélection)</CardTitle>
+              <TrendingUp className="w-4 h-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.totalSales}</div>
+              {stats.isFiltered && <p className="text-xs text-primary font-medium mt-1">Depuis la ligne sélectionnée</p>}
+            </CardContent>
+          </Card>
+          <Card className={stats.isFiltered ? "ring-2 ring-primary" : ""}>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Revenu (Sélection)</CardTitle>
+              <DollarSign className="w-4 h-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.totalRevenue.toFixed(3)} TND</div>
+              {stats.isFiltered && <p className="text-xs text-primary font-medium mt-1">Depuis la ligne sélectionnée</p>}
             </CardContent>
           </Card>
         </div>
@@ -196,8 +220,12 @@ export default function OilPage() {
                     <TableCell colSpan={7} className="h-24 text-center text-muted-foreground">Aucune donnée</TableCell>
                   </TableRow>
                 ) : (
-                  data.map((item) => (
-                    <TableRow key={item.id}>
+                  data.map((item, index) => (
+                    <TableRow 
+                      key={item.id} 
+                      className={`cursor-pointer transition-colors ${selectedRowIndex === index ? 'bg-primary/10 hover:bg-primary/20' : 'hover:bg-muted/50'}`}
+                      onClick={() => setSelectedRowIndex(selectedRowIndex === index ? null : index)}
+                    >
                       <TableCell>{format(new Date(item.date), "dd/MM/yyyy", { locale: fr })}</TableCell>
                       <TableCell>{item.huile_10w40}</TableCell>
                       <TableCell>{item.huile_20w50}</TableCell>

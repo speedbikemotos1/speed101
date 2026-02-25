@@ -27,6 +27,7 @@ export default function CacheSellePage() {
   const [data, setData] = useState<SaddleSale[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [selectedRowIndex, setSelectedRowIndex] = useState<number | null>(null);
   const { toast } = useToast();
 
   const [formData, setFormData] = useState<Omit<SaddleSale, "id">>({
@@ -81,11 +82,20 @@ export default function CacheSellePage() {
     }
   };
 
-  const stats = {
-    totalSales: data.length,
-    totalSaddles: data.reduce((acc, curr) => acc + Number(curr.taille_xl) + Number(curr.taille_xxl), 0),
-    totalRevenue: data.reduce((acc, curr) => acc + Number(curr.prix), 0),
+  const getStatistics = () => {
+    const slicedData = selectedRowIndex !== null ? data.slice(selectedRowIndex) : data;
+    const todayString = new Date().toISOString().split('T')[0];
+
+    return {
+      totalSales: slicedData.length,
+      totalSaddles: slicedData.reduce((acc, curr) => acc + Number(curr.taille_xl) + Number(curr.taille_xxl), 0),
+      totalRevenue: slicedData.reduce((acc, curr) => acc + Number(curr.prix), 0),
+      todayCount: data.filter(item => item.date === todayString).length,
+      isFiltered: selectedRowIndex !== null
+    };
   };
+
+  const stats = getStatistics();
 
   return (
     <Dashboard contentOnly={true}>
@@ -119,10 +129,44 @@ export default function CacheSellePage() {
           </Dialog>
         </header>
 
-        <div className="grid gap-4 md:grid-cols-3">
-          <Card><CardHeader className="flex flex-row items-center justify-between pb-2"><CardTitle className="text-sm font-medium">Ventes</CardTitle><ShoppingBag className="w-4 h-4 text-muted-foreground" /></CardHeader><CardContent><div className="text-2xl font-bold">{stats.totalSales}</div></CardContent></Card>
-          <Card><CardHeader className="flex flex-row items-center justify-between pb-2"><CardTitle className="text-sm font-medium">Articles</CardTitle><Box className="w-4 h-4 text-muted-foreground" /></CardHeader><CardContent><div className="text-2xl font-bold">{stats.totalSaddles}</div></CardContent></Card>
-          <Card><CardHeader className="flex flex-row items-center justify-between pb-2"><CardTitle className="text-sm font-medium">Revenu</CardTitle><DollarSign className="w-4 h-4 text-muted-foreground" /></CardHeader><CardContent><div className="text-2xl font-bold">{stats.totalRevenue.toFixed(3)} TND</div></CardContent></Card>
+        <div className="grid gap-4 md:grid-cols-4">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Total Historique</CardTitle>
+              <ShoppingBag className="w-4 h-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{data.length}</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Aujourd'hui</CardTitle>
+              <TrendingUp className="w-4 h-4 text-primary" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.todayCount}</div>
+            </CardContent>
+          </Card>
+          <Card className={stats.isFiltered ? "ring-2 ring-primary" : ""}>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Articles (Sélection)</CardTitle>
+              <Box className="w-4 h-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.totalSaddles}</div>
+              {stats.isFiltered && <p className="text-xs text-primary mt-1">Filtré</p>}
+            </CardContent>
+          </Card>
+          <Card className={stats.isFiltered ? "ring-2 ring-primary" : ""}>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Revenu (Sélection)</CardTitle>
+              <DollarSign className="w-4 h-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.totalRevenue.toFixed(3)} TND</div>
+            </CardContent>
+          </Card>
         </div>
 
         <Card>
@@ -134,8 +178,12 @@ export default function CacheSellePage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {data.length === 0 ? <TableRow><TableCell colSpan={7} className="text-center h-24">Aucune donnée</TableCell></TableRow> : data.map(item => (
-                  <TableRow key={item.id}>
+                {data.length === 0 ? <TableRow><TableCell colSpan={7} className="text-center h-24">Aucune donnée</TableCell></TableRow> : data.map((item, index) => (
+                  <TableRow 
+                    key={item.id}
+                    className={`cursor-pointer transition-colors ${selectedRowIndex === index ? 'bg-primary/10 hover:bg-primary/20' : 'hover:bg-muted/50'}`}
+                    onClick={() => setSelectedRowIndex(selectedRowIndex === index ? null : index)}
+                  >
                     <TableCell>{format(new Date(item.date), "dd/MM/yyyy")}</TableCell>
                     <TableCell>{item.taille_xl}</TableCell><TableCell>{item.taille_xxl}</TableCell>
                     <TableCell>{Number(item.prix).toFixed(3)}</TableCell><TableCell>{item.encaissement}</TableCell><TableCell>{item.client}</TableCell>
