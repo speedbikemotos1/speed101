@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
-import { Plus, Edit2, Trash2, ShoppingBag, DollarSign, Box } from "lucide-react";
+import { Plus, Edit2, Trash2, ShoppingBag, DollarSign, Box, TrendingUp } from "lucide-react";
 import Dashboard from "./Dashboard";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";

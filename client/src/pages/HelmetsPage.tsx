@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
-import { Plus, Edit2, Trash2, Shield, FileText, DollarSign } from "lucide-react";
+import { Plus, Edit2, Trash2, Shield, FileText, DollarSign, TrendingUp } from "lucide-react";
 import Dashboard from "./Dashboard";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
@@ -27,6 +27,7 @@ export default function HelmetsPage() {
   const [data, setData] = useState<HelmetSale[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [selectedRowIndex, setSelectedRowIndex] = useState<number | null>(null);
   const { toast } = useToast();
 
   const [formData, setFormData] = useState<Omit<HelmetSale, "id">>({
@@ -80,11 +81,20 @@ export default function HelmetsPage() {
     }
   };
 
-  const stats = {
-    total: data.length,
-    b2b: data.filter(i => i.type_client === "B2B").length,
-    revenue: data.reduce((acc, curr) => acc + Number(curr.montant), 0),
+  const getStatistics = () => {
+    const slicedData = selectedRowIndex !== null ? data.slice(selectedRowIndex) : data;
+    const todayString = new Date().toISOString().split('T')[0];
+
+    return {
+      totalCount: slicedData.length,
+      b2bCount: slicedData.filter(i => i.type_client === "B2B").length,
+      totalAmount: slicedData.reduce((acc, curr) => acc + Number(curr.montant), 0),
+      todayCount: data.filter(item => item.date === todayString).length,
+      isFiltered: selectedRowIndex !== null
+    };
   };
+
+  const stats = getStatistics();
 
   return (
     <Dashboard contentOnly={true}>
@@ -113,25 +123,68 @@ export default function HelmetsPage() {
           </Dialog>
         </header>
 
-        <div className="grid gap-4 md:grid-cols-3">
-          <Card><CardHeader className="flex flex-row items-center justify-between pb-2"><CardTitle className="text-sm font-medium">Total</CardTitle><Shield className="w-4 h-4 text-muted-foreground" /></CardHeader><CardContent><div className="text-2xl font-bold">{stats.total}</div></CardContent></Card>
-          <Card><CardHeader className="flex flex-row items-center justify-between pb-2"><CardTitle className="text-sm font-medium">B2B</CardTitle><FileText className="w-4 h-4 text-muted-foreground" /></CardHeader><CardContent><div className="text-2xl font-bold">{stats.b2b}</div></CardContent></Card>
-          <Card><CardHeader className="flex flex-row items-center justify-between pb-2"><CardTitle className="text-sm font-medium">Revenu</CardTitle><DollarSign className="w-4 h-4 text-muted-foreground" /></CardHeader><CardContent><div className="text-2xl font-bold">{stats.revenue.toFixed(3)} TND</div></CardContent></Card>
+        <div className="grid gap-4 md:grid-cols-4">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Total Historique</CardTitle>
+              <Shield className="w-4 h-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{data.length}</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Aujourd'hui</CardTitle>
+              <TrendingUp className="w-4 h-4 text-primary" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.todayCount}</div>
+            </CardContent>
+          </Card>
+          <Card className={stats.isFiltered ? "ring-2 ring-primary" : ""}>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Ventes (Sélection)</CardTitle>
+              <FileText className="w-4 h-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.totalCount}</div>
+              {stats.isFiltered && <p className="text-xs text-primary mt-1">Filtré (B2B: {stats.b2bCount})</p>}
+            </CardContent>
+          </Card>
+          <Card className={stats.isFiltered ? "ring-2 ring-primary" : ""}>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Revenu (Sélection)</CardTitle>
+              <DollarSign className="w-4 h-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.totalAmount.toFixed(3)} TND</div>
+            </CardContent>
+          </Card>
         </div>
 
         <Card><CardContent className="p-0">
           <Table>
             <TableHeader><TableRow><TableHead>Facture</TableHead><TableHead>Date</TableHead><TableHead>Modèle</TableHead><TableHead>Type</TableHead><TableHead>Client</TableHead><TableHead>Montant</TableHead><TableHead className="text-right">Actions</TableHead></TableRow></TableHeader>
             <TableBody>
-              {data.map(item => (
-                <TableRow key={item.id}>
-                  <TableCell>{item.numero_facture}</TableCell><TableCell>{format(new Date(item.date), "dd/MM/yyyy")}</TableCell>
-                  <TableCell>{item.designation}</TableCell><TableCell>{item.type_client}</TableCell><TableCell>{item.nom_prenom}</TableCell>
+              {data.map((item, index) => (
+                <TableRow 
+                  key={item.id}
+                  className={`cursor-pointer transition-colors ${selectedRowIndex === index ? 'bg-primary/10 hover:bg-primary/20' : 'hover:bg-muted/50'}`}
+                  onClick={() => setSelectedRowIndex(selectedRowIndex === index ? null : index)}
+                >
+                  <TableCell>{item.numero_facture}</TableCell>
+                  <TableCell>{format(new Date(item.date), "dd/MM/yyyy")}</TableCell>
+                  <TableCell>{item.designation}</TableCell>
+                  <TableCell>{item.type_client}</TableCell>
+                  <TableCell>{item.nom_prenom}</TableCell>
                   <TableCell>{Number(item.montant).toFixed(3)}</TableCell>
-                  <TableCell className="text-right"><div className="flex justify-end gap-2">
-                    <Button variant="ghost" size="icon" onClick={() => handleEdit(item)}><Edit2 className="w-4 h-4" /></Button>
-                    <Button variant="ghost" size="icon" onClick={() => handleDelete(item.id)} className="text-destructive"><Trash2 className="w-4 h-4" /></Button>
-                  </div></TableCell>
+                  <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
+                    <div className="flex justify-end gap-2">
+                      <Button variant="ghost" size="icon" onClick={() => handleEdit(item)}><Edit2 className="w-4 h-4" /></Button>
+                      <Button variant="ghost" size="icon" onClick={() => handleDelete(item.id)} className="text-destructive"><Trash2 className="w-4 h-4" /></Button>
+                    </div>
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>

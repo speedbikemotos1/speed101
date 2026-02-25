@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
-import { Plus, Edit2, Trash2, CalendarDays, DollarSign, ListTodo } from "lucide-react";
+import { Plus, Edit2, Trash2, CalendarDays, DollarSign, ListTodo, TrendingUp } from "lucide-react";
 import Dashboard from "./Dashboard";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
@@ -27,6 +27,7 @@ export default function ReservationPage() {
   const [data, setData] = useState<Reservation[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [selectedRowIndex, setSelectedRowIndex] = useState<number | null>(null);
   const { toast } = useToast();
 
   const [formData, setFormData] = useState<Omit<Reservation, "id">>({
@@ -47,6 +48,18 @@ export default function ReservationPage() {
       localStorage.setItem("reservationsData", JSON.stringify(INITIAL_DATA.reservations));
     }
   }, []);
+
+  const getStatistics = () => {
+    const slicedData = selectedRowIndex !== null ? data.slice(selectedRowIndex) : data;
+    const todayString = new Date().toISOString().split('T')[0];
+
+    return {
+      totalCount: slicedData.length,
+      totalAvance: slicedData.reduce((acc, curr) => acc + Number(curr.avance), 0),
+      todayCount: data.filter(item => item.date === todayString).length,
+      isFiltered: selectedRowIndex !== null
+    };
+  };
 
   const saveData = (newData: Reservation[]) => {
     setData(newData);
@@ -77,10 +90,7 @@ export default function ReservationPage() {
     }
   };
 
-  const stats = {
-    total: data.length,
-    avance: data.reduce((acc, curr) => acc + Number(curr.avance), 0),
-  };
+  const stats = getStatistics();
 
   return (
     <Dashboard contentOnly={true}>
@@ -104,27 +114,66 @@ export default function ReservationPage() {
           </Dialog>
         </header>
 
-        <div className="grid gap-4 md:grid-cols-2">
-          <Card><CardHeader className="flex flex-row items-center justify-between pb-2"><CardTitle className="text-sm font-medium">Réservations</CardTitle><CalendarDays className="w-4 h-4 text-muted-foreground" /></CardHeader><CardContent><div className="text-2xl font-bold">{stats.total}</div></CardContent></Card>
-          <Card><CardHeader className="flex flex-row items-center justify-between pb-2"><CardTitle className="text-sm font-medium">Total Avances</CardTitle><DollarSign className="w-4 h-4 text-muted-foreground" /></CardHeader><CardContent><div className="text-2xl font-bold">{stats.avance.toFixed(3)} TND</div></CardContent></Card>
+        <div className="grid gap-4 md:grid-cols-4">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Total Historique</CardTitle>
+              <CalendarDays className="w-4 h-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{data.length}</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Aujourd'hui</CardTitle>
+              <TrendingUp className="w-4 h-4 text-primary" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.todayCount}</div>
+            </CardContent>
+          </Card>
+          <Card className={stats.isFiltered ? "ring-2 ring-primary" : ""}>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Réservations (Sélection)</CardTitle>
+              <ListTodo className="w-4 h-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.totalCount}</div>
+              {stats.isFiltered && <p className="text-xs text-primary mt-1">Filtré</p>}
+            </CardContent>
+          </Card>
+          <Card className={stats.isFiltered ? "ring-2 ring-primary" : ""}>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Avances (Sélection)</CardTitle>
+              <DollarSign className="w-4 h-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.totalAvance.toFixed(3)} TND</div>
+            </CardContent>
+          </Card>
         </div>
 
         <Card><CardContent className="p-0">
           <Table>
             <TableHeader><TableRow><TableHead>Client</TableHead><TableHead>Désignation</TableHead><TableHead>Avance</TableHead><TableHead>Date</TableHead><TableHead>Numéro</TableHead><TableHead>Remarque</TableHead><TableHead className="text-right">Actions</TableHead></TableRow></TableHeader>
             <TableBody>
-                  {data.map(item => (
-                    <TableRow key={item.id}>
-                      <TableCell>{item.nom_prenom}</TableCell><TableCell>{item.designation}</TableCell>
-                      <TableCell>{Number(item.avance).toFixed(3)}</TableCell>
-                      <TableCell>{item.date ? format(new Date(item.date), "dd/MM/yyyy") : "-"}</TableCell>
-                      <TableCell>{item.numero}</TableCell><TableCell className="max-w-xs truncate">{item.remarque}</TableCell>
-                      <TableCell className="text-right"><div className="flex justify-end gap-2">
-                        <Button variant="ghost" size="icon" onClick={() => handleEdit(item)}><Edit2 className="w-4 h-4" /></Button>
-                        <Button variant="ghost" size="icon" onClick={() => handleDelete(item.id)} className="text-destructive"><Trash2 className="w-4 h-4" /></Button>
-                      </div></TableCell>
-                    </TableRow>
-                  ))}
+              {data.map((item, index) => (
+                <TableRow 
+                  key={item.id}
+                  className={`cursor-pointer transition-colors ${selectedRowIndex === index ? 'bg-primary/10 hover:bg-primary/20' : 'hover:bg-muted/50'}`}
+                  onClick={() => setSelectedRowIndex(selectedRowIndex === index ? null : index)}
+                >
+                  <TableCell>{item.nom_prenom}</TableCell><TableCell>{item.designation}</TableCell>
+                  <TableCell>{Number(item.avance).toFixed(3)}</TableCell>
+                  <TableCell>{item.date ? format(new Date(item.date), "dd/MM/yyyy") : "-"}</TableCell>
+                  <TableCell>{item.numero}</TableCell><TableCell className="max-w-xs truncate">{item.remarque}</TableCell>
+                  <TableCell className="text-right" onClick={(e) => e.stopPropagation()}><div className="flex justify-end gap-2">
+                    <Button variant="ghost" size="icon" onClick={() => handleEdit(item)}><Edit2 className="w-4 h-4" /></Button>
+                    <Button variant="ghost" size="icon" onClick={() => handleDelete(item.id)} className="text-destructive"><Trash2 className="w-4 h-4" /></Button>
+                  </div></TableCell>
+                </TableRow>
+              ))}
             </TableBody>
           </Table>
         </CardContent></Card>

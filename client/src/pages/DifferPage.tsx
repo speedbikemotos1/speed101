@@ -26,6 +26,7 @@ export default function DifferPage() {
   const [data, setData] = useState<DeferredSale[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [selectedRowIndex, setSelectedRowIndex] = useState<number | null>(null);
   const { toast } = useToast();
 
   const [formData, setFormData] = useState<Omit<DeferredSale, "id">>({
@@ -47,9 +48,16 @@ export default function DifferPage() {
     }
   }, []);
 
-  const saveData = (newData: DeferredSale[]) => {
-    setData(newData);
-    localStorage.setItem("deferredData", JSON.stringify(newData));
+  const getStatistics = () => {
+    const slicedData = selectedRowIndex !== null ? data.slice(selectedRowIndex) : data;
+    const todayString = new Date().toISOString().split('T')[0];
+
+    return {
+      totalCount: slicedData.length,
+      totalAmount: slicedData.reduce((acc, curr) => acc + Number(curr.montant), 0),
+      todayCount: data.filter(item => item.date === todayString).length,
+      isFiltered: selectedRowIndex !== null
+    };
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -75,11 +83,12 @@ export default function DifferPage() {
     }
   };
 
-  const stats = {
-    total: data.length,
-    amount: data.reduce((acc, curr) => acc + Number(curr.montant), 0),
-    avg: data.length ? data.reduce((acc, curr) => acc + Number(curr.montant), 0) / data.length : 0,
+  const saveData = (newData: DeferredSale[]) => {
+    setData(newData);
+    localStorage.setItem("deferredData", JSON.stringify(newData));
   };
+
+  const stats = getStatistics();
 
   return (
     <Dashboard contentOnly={true}>
@@ -103,22 +112,60 @@ export default function DifferPage() {
           </Dialog>
         </header>
 
-        <div className="grid gap-4 md:grid-cols-3">
-          <Card><CardHeader className="flex flex-row items-center justify-between pb-2"><CardTitle className="text-sm font-medium">Ventes</CardTitle><Split className="w-4 h-4 text-muted-foreground" /></CardHeader><CardContent><div className="text-2xl font-bold">{stats.total}</div></CardContent></Card>
-          <Card><CardHeader className="flex flex-row items-center justify-between pb-2"><CardTitle className="text-sm font-medium">Total</CardTitle><DollarSign className="w-4 h-4 text-muted-foreground" /></CardHeader><CardContent><div className="text-2xl font-bold">{stats.amount.toFixed(3)} TND</div></CardContent></Card>
-          <Card><CardHeader className="flex flex-row items-center justify-between pb-2"><CardTitle className="text-sm font-medium">Moyenne</CardTitle><TrendingUp className="w-4 h-4 text-muted-foreground" /></CardHeader><CardContent><div className="text-2xl font-bold">{stats.avg.toFixed(3)} TND</div></CardContent></Card>
+        <div className="grid gap-4 md:grid-cols-4">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Total Historique</CardTitle>
+              <Split className="w-4 h-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{data.length}</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Aujourd'hui</CardTitle>
+              <TrendingUp className="w-4 h-4 text-primary" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.todayCount}</div>
+            </CardContent>
+          </Card>
+          <Card className={stats.isFiltered ? "ring-2 ring-primary" : ""}>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Ventes (Sélection)</CardTitle>
+              <Split className="w-4 h-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.totalCount}</div>
+              {stats.isFiltered && <p className="text-xs text-primary mt-1">Filtré</p>}
+            </CardContent>
+          </Card>
+          <Card className={stats.isFiltered ? "ring-2 ring-primary" : ""}>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Revenu (Sélection)</CardTitle>
+              <DollarSign className="w-4 h-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.totalAmount.toFixed(3)} TND</div>
+            </CardContent>
+          </Card>
         </div>
 
         <Card><CardContent className="p-0">
           <Table>
             <TableHeader><TableRow><TableHead>Date</TableHead><TableHead>Client</TableHead><TableHead>Téléphone</TableHead><TableHead>Type Moto</TableHead><TableHead>Désignation</TableHead><TableHead>Montant</TableHead><TableHead className="text-right">Actions</TableHead></TableRow></TableHeader>
             <TableBody>
-              {data.map(item => (
-                <TableRow key={item.id}>
+              {data.map((item, index) => (
+                <TableRow 
+                  key={item.id}
+                  className={`cursor-pointer transition-colors ${selectedRowIndex === index ? 'bg-primary/10 hover:bg-primary/20' : 'hover:bg-muted/50'}`}
+                  onClick={() => setSelectedRowIndex(selectedRowIndex === index ? null : index)}
+                >
                   <TableCell>{format(new Date(item.date), "dd/MM/yyyy")}</TableCell><TableCell>{item.nom_prenom}</TableCell>
                   <TableCell>{item.numero_telephone}</TableCell><TableCell>{item.type_moto}</TableCell><TableCell>{item.designation}</TableCell>
                   <TableCell>{Number(item.montant).toFixed(3)}</TableCell>
-                  <TableCell className="text-right"><div className="flex justify-end gap-2">
+                  <TableCell className="text-right" onClick={(e) => e.stopPropagation()}><div className="flex justify-end gap-2">
                     <Button variant="ghost" size="icon" onClick={() => handleEdit(item)}><Edit2 className="w-4 h-4" /></Button>
                     <Button variant="ghost" size="icon" onClick={() => handleDelete(item.id)} className="text-destructive"><Trash2 className="w-4 h-4" /></Button>
                   </div></TableCell>
